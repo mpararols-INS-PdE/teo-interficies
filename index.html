@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comparable i Comparator a l'Academia</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css">
+</head>
+<body>
+    <header class="hero">
+        <div class="hero-inner">
+            <p class="eyebrow">Java · Col·leccions · Disseny orientat a objectes</p>
+            <h1>Comparable i Comparator</h1>
+            <p class="hero-lead">
+                Com decidim l'ordre dels personatges dins d'una <code>Academia</code>?
+                Aquesta pàgina està pensada per conduir-te des de la pregunta clau
+                fins a la decisió de disseny més adequada per al projecte.
+            </p>
+
+        </div>
+    </header>
+
+    <main class="page">
+        <section class="panel panel-highlight">
+            <div class="section-label">Punt de partida</div>
+            <div class="two-column">
+                <div>
+                    <h2>La situació del projecte</h2>
+                    <p>
+                        Tenim una <strong>Academia</strong> que guarda una llista de
+                        <code>Personatge</code>. Ja sabem afegir, cercar o filtrar personatges.
+                        Ara volem <strong>mostrar-los ordenats</strong>.
+                    </p>
+                    <p>
+                        La pregunta important no és només “com s'ordena una llista?”,
+                        sinó <strong>qui decideix aquest ordre</strong>.
+                    </p>
+                </div>
+
+                <aside class="quote-card">
+                    <p class="quote-mark">“</p>
+                    <p class="quote-text">
+                        Si podem ordenar per nom, per nivell o per vida, quin és l'ordre
+                        correcte de <code>Personatge</code>?
+                    </p>
+                </aside>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="section-label">Pregunta clau</div>
+            <h2>Té <code>Personatge</code> un únic ordre natural?</h2>
+            <p class="section-intro">
+                Aquesta és la millor porta d'entrada al tema. Primer fem emergir el dubte;
+                després apareix la necessitat de distingir entre <code>Comparable</code> i
+                <code>Comparator</code>.
+            </p>
+
+            <div class="idea-grid">
+                <article class="idea-card">
+                    <h3>Ordenar per nom</h3>
+                    <p>Té sentit si volem un llistat alfabètic fàcil de llegir.</p>
+                </article>
+                <article class="idea-card">
+                    <h3>Ordenar per nivell</h3>
+                    <p>Té sentit si volem identificar els personatges més forts.</p>
+                </article>
+                <article class="idea-card">
+                    <h3>Ordenar per vida</h3>
+                    <p>Té sentit si volem detectar personatges en situació més fràgil.</p>
+                </article>
+            </div>
+
+        </section>
+
+        <section class="panel">
+            <div class="section-label">Concepte 1</div>
+            <div class="concept-header">
+                <div>
+                    <h2><code>Comparable</code></h2>
+                    <p class="section-intro">
+                        Serveix quan la mateixa classe defineix quin és el seu
+                        <strong>ordre per defecte</strong> o <strong>ordre natural</strong>.
+                    </p>
+                </div>
+                <span class="concept-chip">Dins de la classe</span>
+            </div>
+
+            <div class="two-column concept-layout concept-layout-comparable">
+                <div>
+                    <h3>Quan té sentit?</h3>
+                    <ul class="check-list">
+                        <li>Quan l'objecte té un criteri principal clar.</li>
+                        <li>Quan aquest criteri és bastant estable.</li>
+                        <li>Quan volem que la classe “porti incorporat” el seu ordre natural.</li>
+                    </ul>
+
+                    <h3>Idea a remarcar a classe</h3>
+                    <p>
+                        La lògica queda <strong>dins de <code>Personatge</code></strong>,
+                        normalment implementant <code>compareTo(...)</code>.
+                    </p>
+                </div>
+
+                <div class="code-card">
+<pre><code class="language-java">public class Personatge implements Comparable&lt;Personatge&gt; {
+
+    @Override
+    public int compareTo(Personatge altre) {
+        return this.getNom()
+            .compareTo(altre.getNom());
+    }
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="method-doc">
+                <div class="method-doc-header">
+                    <h3>Mètode <code>compareTo(...)</code></h3>
+                    <code>int compareTo(Personatge altre)</code>
+                </div>
+
+                <div class="method-doc-grid">
+                    <div class="method-doc-item">
+                        <h4>Què fa?</h4>
+                        <p>
+                            Compara l'objecte actual amb un altre objecte del mateix tipus
+                            segons el criteri definit dins la classe.
+                        </p>
+                    </div>
+
+                    <div class="method-doc-item">
+                        <h4>Retorna</h4>
+                        <ul>
+                            <li>Valor negatiu: aquest objecte ha d'anar abans.</li>
+                            <li><code>0</code>: tots dos són equivalents per aquest criteri.</li>
+                            <li>Valor positiu: aquest objecte ha d'anar després.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="callout question">
+                Si després també volem ordenar per nivell, <code>Comparable</code>
+                ens resol el problema complet?
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="section-label">Concepte 2</div>
+            <div class="concept-header">
+                <div>
+                    <h2><code>Comparator</code></h2>
+                    <p class="section-intro">
+                        Serveix quan volem ordenar els mateixos objectes
+                        <strong>de maneres diferents segons el context</strong>.
+                    </p>
+                </div>
+                <span class="concept-chip alt">Fora de la classe</span>
+            </div>
+
+            <div class="two-column concept-layout">
+                <div>
+                    <h3>Per què encaixa bé amb l'Academia?</h3>
+                    <ul class="check-list">
+                        <li>Permet ordenar per nom.</li>
+                        <li>Permet ordenar per nivell.</li>
+                        <li>Permet ordenar per vida.</li>
+                        <li>No obliga a decidir un únic ordre “correcte”.</li>
+                    </ul>
+
+                    <h3>Idea a remarcar a classe</h3>
+                    <p>
+                        La lògica d'ordenació queda <strong>fora de <code>Personatge</code></strong>
+                        i la podem canviar segons el que necessitem en cada moment.
+                    </p>
+                </div>
+
+                <div class="code-card">
+<pre><code class="language-java">personatges.sort(
+    Comparator.comparing(Personatge::getNom)
+);
+
+personatges.sort(
+    Comparator.comparingInt(Personatge::getNivell)
+        .reversed()
+);
+
+personatges.sort(
+    Comparator.comparingInt(Personatge::getVida)
+);</code></pre>
+                </div>
+            </div>
+
+            <div class="callout success">
+                <strong>Missatge important:</strong> <code>Comparator</code> és més flexible,
+                i aquesta flexibilitat és especialment útil en una <code>Academia</code>.
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="section-label">Interfícies</div>
+            <h2>Què és exactament <code>Comparator</code>?</h2>
+            <p class="section-intro">
+                Aquí és on podem començar a treballar la idea d'<strong>interfície</strong>.
+                <code>Comparator</code> no és una classe concreta, sinó una
+                <strong>interfície de Java</strong> que defineix un contracte per comparar dos objectes.
+            </p>
+
+            <div class="two-column concept-layout">
+                <div class="idea-card interface-card">
+                    <h3>Què vol dir que sigui una interfície?</h3>
+                    <p>
+                        Vol dir que estableix <strong>què s'ha de poder fer</strong>,
+                        però no imposa una única implementació.
+                    </p>
+                    <p>
+                        En aquest cas, el contracte és: si vols comparar dos
+                        <code>Personatge</code>, has de definir <strong>quin va abans i quin va després</strong>.
+                    </p>
+                </div>
+
+                <div class="code-card">
+<pre><code class="language-java">Comparator&lt;Personatge&gt; comparePerNom =
+    (a, b) -&gt; a.getNom().compareTo(b.getNom());
+
+Comparator&lt;Personatge&gt; comparePerNivell =
+    (a, b) -&gt; Integer.compare(b.getNivell(), a.getNivell());</code></pre>
+                </div>
+            </div>
+
+            <div class="callout question">
+                <strong>Important:</strong> això es pot escriure amb lambdes perquè
+                <code>Comparator</code> és una interfície funcional, però <strong>no cal</strong>
+                fer-ho així.
+            </div>
+
+            <div class="code-card code-card-spaced">
+<pre><code class="language-java">Comparator&lt;Personatge&gt; comparePerNom = new Comparator&lt;Personatge&gt;() {
+    @Override
+    public int compare(Personatge a, Personatge b) {
+        return a.getNom().compareTo(b.getNom());
+    }
+};</code></pre>
+            </div>
+
+            <div class="comparison-grid interface-grid">
+                <article class="comparison-card">
+                    <h3>Què aporta a classe?</h3>
+                    <ul>
+                        <li>Permet introduir la idea de contracte.</li>
+                        <li>Mostra que una mateixa interfície pot tenir implementacions diferents.</li>
+                        <li>Prepara molt bé per a altres interfícies del projecte, com <code>Atacable</code>.</li>
+                    </ul>
+                </article>
+
+                <article class="comparison-card accent">
+                    <h3>Idea docent clau</h3>
+                    <ul>
+                        <li><code>Comparable</code> també és una interfície.</li>
+                        <li>La diferència no és “interfície o no”.</li>
+                        <li>La diferència és <strong>on es defineix l'ordre</strong> i quants criteris volem tenir.</li>
+                    </ul>
+                </article>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="section-label">Comparació directa</div>
+            <h2>Veiem-los de costat</h2>
+
+            <div class="comparison-grid">
+                <article class="comparison-card">
+                    <h3><code>Comparable</code></h3>
+                    <ul>
+                        <li>L'ordre el defineix la mateixa classe.</li>
+                        <li>Representa un ordre principal o natural.</li>
+                        <li>S'utilitza amb <code>compareTo(...)</code>.</li>
+                        <li>És útil quan el criteri és estable i clar.</li>
+                    </ul>
+                </article>
+
+                <article class="comparison-card accent">
+                    <h3><code>Comparator</code></h3>
+                    <ul>
+                        <li>L'ordre es defineix des de fora.</li>
+                        <li>Permet tenir diversos criteris.</li>
+                        <li>S'utilitza amb <code>compare(...)</code> o <code>comparing(...)</code>.</li>
+                        <li>És útil quan l'ordre depèn del context.</li>
+                    </ul>
+                </article>
+            </div>
+
+            <div class="chalk-box">
+                <p>
+                    <code>Comparable</code> respon a “quin és l'ordre per defecte d'aquest objecte?”
+                    i <code>Comparator</code> respon a “com el vull ordenar avui?”.
+                </p>
+            </div>
+        </section>
+
+        <section class="panel panel-demo">
+            <div class="section-label">Aplicació al projecte</div>
+            <div class="demo-grid">
+                <section class="demo-card demo-controls-card">
+                    <div class="demo-toolbar">
+                        <div class="demo-toolbar-copy">
+                            <h2>Demo d'ordenació a l'Academia</h2>
+                            <p class="section-intro">
+                                Aquí la idea es veu molt clarament: la mateixa llista de personatges
+                                es pot ordenar de diverses maneres sense canviar els objectes.
+                            </p>
+                            <p class="demo-note">
+                                Tria el tipus d'ordenació i veuràs com es modifica la visualització.
+                            </p>
+                        </div>
+
+                        <div class="demo-toolbar-actions" aria-label="Criteris d'ordenació">
+                            <h3>Selecció del tipus d'ordenació</h3>
+                            <div class="sort-controls">
+                                <button class="sort-button is-active" type="button" data-sort="name">
+                                    Nom A-Z
+                                </button>
+                                <button class="sort-button" type="button" data-sort="level">
+                                    Nivell desc
+                                </button>
+                                <button class="sort-button" type="button" data-sort="life">
+                                    Vida asc
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="demo-card demo-list-card">
+                    <h3>Llistat actual</h3>
+                    <p id="sort-description" class="demo-note">
+                        Ordenat com si el criteri fos el nom.
+                    </p>
+                    <div id="character-list" class="character-list" aria-live="polite"></div>
+                </section>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="section-label">Decisió de disseny</div>
+            <h2>Quina opció convé més en aquest projecte?</h2>
+
+            <div class="decision-card">
+                <p>
+                    En el projecte de l'<code>Academia</code>, l'usuari pot voler veure els
+                    personatges ordenats <strong>segons criteris diferents</strong> depenent
+                    de la situació.
+                </p>
+                <ul>
+                    <li>Per tenir un llistat alfabètic: <code>Comparator</code> per nom.</li>
+                    <li>Per preparar un equip potent: <code>Comparator</code> per nivell descendent.</li>
+                    <li>Per detectar personatges febles: <code>Comparator</code> per vida ascendent.</li>
+                </ul>
+                <p class="decision-final">
+                    <strong>Conclusió:</strong> en aquesta activitat, <code>Comparator</code>
+                    acostuma a ser la millor opció perquè no hi ha necessàriament un únic
+                    ordre natural per a <code>Personatge</code>.
+                </p>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="section-label">I després?</div>
+            <h2>Una pista del següent pas: <code>filter</code></h2>
+            <p class="section-intro">
+                Quan treballem amb col·leccions, <strong>ordenar</strong> no és l'única operació útil.
+                Moltes vegades també volem <strong>quedar-nos només amb alguns elements</strong>.
+                Aquí és on apareix la idea de <code>filter</code>.
+            </p>
+
+            <div class="two-column concept-layout">
+                <div class="idea-card interface-card">
+                    <h3>Què fa <code>filter</code>?</h3>
+                    <p>
+                        No canvia l'ordre dels objectes. El que fa és
+                        <strong>seleccionar només els que compleixen una condició</strong>.
+                    </p>
+                    <p>
+                        Per exemple, en una <code>Academia</code> ens podria interessar
+                        obtenir només els personatges vius, només els de nivell alt
+                        o només els d'un tipus concret.
+                    </p>
+                </div>
+
+                <div class="code-card">
+<pre><code class="language-java">// Idea conceptual
+nomesNivellAlt = personatges que tenen nivell &gt;= 8
+
+// Exemple manual aplicat a la llista de personatges
+ArrayList&lt;Personatge&gt; nomsNivellAlt = new ArrayList&lt;&gt;();
+
+for (Personatge p : personatges) {
+    if (p.getNivell() &gt;= 8) {
+        nomsNivellAlt.add(p);
+    }
+}
+
+// Exemple amb filter
+// Atencio: filter no es un metode de List, sino de Stream
+List&lt;Personatge&gt; nomsNivellAlt2 = personatges.stream()
+    .filter(p -&gt; p.getNivell() &gt;= 8)
+    .toList();</code></pre>
+                </div>
+            </div>
+
+            <div class="comparison-grid interface-grid">
+                <article class="comparison-card">
+                    <h3>Diferència amb <code>sort</code></h3>
+                    <ul>
+                        <li><code>sort</code> reordena tots els elements.</li>
+                        <li><code>filter</code> selecciona només alguns elements.</li>
+                        <li>Un canvia l'ordre; l'altre canvia quins objectes formen part del resultat.</li>
+                    </ul>
+                </article>
+
+                <article class="comparison-card accent">
+                    <h3>On entra <code>Comparator</code>?</h3>
+                    <ul>
+                        <li><code>Comparator</code> no és lo mateix que <code>filter</code>.</li>
+                        <li><code>Comparator</code> és el <strong>criteri</strong> que podem donar a un <code>sort</code> per ordenar.</li>
+                        <li><code>filter</code> és un mètode que ens permet seleccionar elements d'una col·lecció.</li>
+                    </ul>
+                </article>
+            </div>
+
+            <div class="callout success">
+                <code>filter</code> serveix per seleccionar i <code>sort</code> serveix per ordenar.
+                Si volem decidir <em>com</em> ordenem, aleshores utilitzem un <code>Comparator</code> com a <strong>criteri</strong> d'ordenació.
+                Sovint, en un problema real, acabarem fent <strong>primer un filtre i després una ordenació</strong>.
+            </div>
+        </section>
+
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+    <script>
+        hljs.highlightAll();
+    </script>
+    <script src="script.js"></script>
+</body>
+</html>
